@@ -110,6 +110,4 @@ Download `index.html` and open it in a browser. There is no build step and nothi
 
 Product proposal and prototype by Rohith Kannambadi Mahendra ([LinkedIn](https://www.linkedin.com/in/rohith-k-m/) · [portfolio](https://rohith-kannambadi-mahendra.netlify.app/)).
 
-The ISCCS concept comes from a BUS 286 (Project Management) course project at San José State University. _[Add teammates here if the research or prototype was shared work.]_
-
 "Canvas" is a trademark of Instructure, Inc.
