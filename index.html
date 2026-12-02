@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canvas by Instructure</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#E66000;--brand-dark:#C55A00;--brand-light:#FFF0E6;
+  --blue:#0770A3;--blue-dark:#055F8A;--blue-light:#E8F2F8;
+  --green:#00AC18;--green-dark:#007A12;--green-light:#E6F9EA;
+  --red:#E0061F;--red-light:#FDEDEF;
+  --amber:#F59E0B;--amber-light:#FEF9C3;
+  --purple:#6B2D8B;--purple-light:#F3E8FF;
+  --sidebar:#2D3B45;--sidebar-hover:rgba(255,255,255,0.08);
+  --border:#C7CDD1;--border-light:#E8EAEC;
+  --text:#2D3B45;--text2:#394B58;--text3:#6B7780;
+  --bg:#F5F5F5;--surface:#FFFFFF;
+  --shadow:0 1px 3px rgba(0,0,0,0.12);--shadow-md:0 2px 8px rgba(0,0,0,0.15);--shadow-lg:0 8px 24px rgba(0,0,0,0.18);
+  --radius:4px;--radius-md:6px;--radius-lg:8px;
+  --font:'Lato','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --nav-w:56px;--top-h:52px;--cnav-w:200px;
+}
+html,body{height:100%;font-family:var(--font);font-size:14px;color:var(--text);background:var(--bg);overflow:hidden}
+
+/* ── GLOBAL NAV ─────────────────────────────── */
+#gnav{position:fixed;left:0;top:0;bottom:0;width:var(--nav-w);background:var(--sidebar);display:flex;flex-direction:column;align-items:center;z-index:200;box-shadow:2px 0 4px rgba(0,0,0,0.25)}
+.gnav-logo{width:56px;height:56px;background:var(--brand);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.gnav-logo svg{width:28px;height:28px;fill:white}
+.gnav-items{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 0;width:100%}
+.gi{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0;cursor:pointer;color:#BCC3C9;font-size:10px;gap:3px;border-left:3px solid transparent;transition:all .15s;position:relative;text-decoration:none}
+.gi:hover{color:white;background:var(--sidebar-hover)}
+.gi.active{color:white;border-left-color:var(--brand);background:rgba(255,255,255,0.06)}
+.gi svg{width:20px;height:20px;fill:currentColor}
+.gi .nb{position:absolute;top:6px;right:5px;background:var(--red);color:white;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.gi .nb.green{background:var(--green)}
+.gnav-spacer{flex:1}
+.gnav-avatar{width:34px;height:34px;border-radius:50%;background:#73818C;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:13px;cursor:pointer;margin:10px 0}
+
+/* ── TOPBAR ──────────────────────────────────── */
+#topbar{position:fixed;left:var(--nav-w);right:0;top:0;height:var(--top-h);background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px;z-index:190;box-shadow:var(--shadow)}
+.tb-crumb{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.tb-course{font-size:14px;font-weight:700;color:var(--blue);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-sep{color:var(--border);font-size:14px}
+.tb-curr{font-size:14px;color:var(--text)}
+.tb-right{display:flex;align-items:center;gap:8px}
+.tb-search{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;width:200px}
+.tb-search input{border:none;background:transparent;font-family:var(--font);font-size:13px;width:100%;outline:none;color:var(--text)}
+.tb-search svg{width:15px;height:15px;fill:var(--text3);flex-shrink:0}
+.tb-btn{width:34px;height:34px;border-radius:var(--radius);background:transparent;border:1px solid transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text3);transition:.15s;position:relative}
+.tb-btn:hover{background:var(--bg);border-color:var(--border)}
+.tb-btn svg{width:18px;height:18px;fill:currentColor}
+.tb-dot{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid white}
+
+/* ── COURSE NAV ──────────────────────────────── */
+#cnav{position:fixed;left:var(--nav-w);top:var(--top-h);width:var(--cnav-w);bottom:0;background:white;border-right:1px solid var(--border);overflow-y:auto;z-index:180}
+.cnav-head{padding:14px 16px 10px;border-bottom:1px solid var(--bg)}
+.cnav-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px}
+.ci{display:flex;align-items:center;gap:10px;padding:8px 16px;cursor:pointer;font-size:13px;color:var(--text2);border-left:3px solid transparent;transition:.1s;text-decoration:none;position:relative}
+.ci:hover{background:var(--bg);color:var(--blue)}
+.ci.active{background:var(--blue-light);border-left-color:var(--blue);color:var(--blue);font-weight:700}
+.ci svg{width:16px;height:16px;fill:currentColor;flex-shrink:0}
+.ci .badge{margin-left:auto;background:var(--red);color:white;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.ci .new-badge{margin-left:auto;background:var(--green);color:white;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px}
+
+/* ── MAIN ────────────────────────────────────── */
+#main{position:fixed;left:calc(var(--nav-w) + var(--cnav-w));right:0;top:var(--top-h);bottom:0;overflow-y:auto;background:var(--bg)}
+.pane{display:none;min-height:100%}
+.pane.active{display:block}
+.pane-flex{display:none;height:100%}
+.pane-flex.active{display:flex}
+
+/* ── AI PRIORITY BANNER ──────────────────────── */
+.ai-banner{margin:16px 20px 0;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);border-radius:var(--radius-lg);padding:14px 18px;display:flex;gap:14px;align-items:flex-start;box-shadow:var(--shadow-md)}
+.ai-banner-icon{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ai-banner-icon svg{width:20px;height:20px;fill:#A78BFA}
+.ai-banner-body{flex:1;min-width:0}
+.ai-banner-label{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#A78BFA;margin-bottom:3px}
+.ai-banner-text{font-size:13px;color:white;line-height:1.5;font-weight:400}
+.ai-banner-text strong{font-weight:700;color:#FCD34D}
+.ai-banner-actions{display:flex;gap:6px;margin-top:8px}
+.ai-btn{font-size:11px;font-weight:700;padding:4px 10px;border-radius:var(--radius);border:none;cursor:pointer;font-family:var(--font);transition:.15s}
+.ai-btn.primary{background:#7C3AED;color:white}
+.ai-btn.primary:hover{background:#6D28D9}
+.ai-btn.ghost{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.8)}
+.ai-btn.ghost:hover{background:rgba(255,255,255,0.15)}
+.ai-dismiss{background:none;border:none;color:rgba(255,255,255,0.4);cursor:pointer;font-size:18px;line-height:1;flex-shrink:0;align-self:flex-start;margin-top:-2px}
+
+/* ── MODULES ─────────────────────────────────── */
+.modules-wrap{padding:20px 20px}
+.modules-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modules-header h1{font-size:20px;font-weight:700}
+.modules-actions{display:flex;gap:8px}
+.mod-block{background:white;border-radius:var(--radius-md);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.mod-head{padding:10px 16px;background:var(--text2);color:white;display:flex;align-items:center;gap:8px;cursor:pointer}
+.mod-head h3{font-size:14px;font-weight:700;flex:1}
+.mod-head svg{width:16px;height:16px;fill:white;opacity:.7}
+.mod-item{padding:9px 16px 9px 38px;border-bottom:1px solid var(--bg);display:flex;align-items:center;gap:10px;cursor:pointer}
+.mod-item:hover{background:var(--bg)}
+.mod-item:last-child{border-bottom:none}
+.mod-item svg{width:14px;height:14px;fill:var(--text3);flex-shrink:0}
+.mod-item-title{font-size:13px;color:var(--blue);flex:1}
+.mod-item-due{font-size:11px;color:var(--text3)}
+.status{font-size:11px;font-weight:700;padding:2px 7px;border-radius:3px}
+.status.done{background:var(--green-light);color:var(--green-dark)}
+.status.due{background:var(--red-light);color:var(--red)}
+.status.soon{background:var(--amber-light);color:#92400E}
+.status.upcoming{background:var(--blue-light);color:var(--blue)}
+
+/* ── DASHBOARD ───────────────────────────────── */
+.dash-wrap{padding:20px}
+.dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.dash-header h1{font-size:22px;font-weight:700}
+.course-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.cc{background:white;border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:.2s}
+.cc:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.cc-banner{height:90px;display:flex;align-items:flex-end;padding:10px 14px}
+.cc-banner h3{font-size:15px;font-weight:700;color:white;text-shadow:0 1px 3px rgba(0,0,0,0.3);line-height:1.2}
+.cc-body{padding:10px 14px 8px;border-top:1px solid var(--bg)}
+.cc-meta{font-size:12px;color:var(--text3);margin-bottom:3px}
+.cc-instructor{font-size:12px;color:var(--text2)}
+.cc-footer{padding:8px 14px;border-top:1px solid var(--bg);display:flex;gap:10px}
+.cc-link{font-size:12px;color:var(--blue);font-weight:700;cursor:pointer}
+
+/* ── MESSAGING ───────────────────────────────── */
+.msg-sidebar{width:290px;flex-shrink:0;background:white;border-right:1px solid var(--border);display:flex;flex-direction:column;height:100%}
+.msg-head{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.msg-head h2{font-size:15px;font-weight:700}
+.compose-btn{background:var(--brand);color:white;border:none;border-radius:var(--radius);padding:5px 10px;font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;transition:.15s}
+.compose-btn:hover{background:var(--brand-dark)}
+.msg-tabs{display:flex;background:var(--bg);border-bottom:1px solid var(--border)}
+.mtab{flex:1;padding:8px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;color:var(--text3);border-bottom:3px solid transparent}
+.mtab.active{color:var(--blue);border-bottom-color:var(--blue);background:white}
+.msg-list{flex:1;overflow-y:auto}
+.thread{padding:10px 14px;border-bottom:1px solid var(--bg);cursor:pointer;display:flex;gap:10px;transition:.1s}
+.thread:hover{background:var(--bg)}
+.thread.active{background:var(--blue-light);border-left:3px solid var(--blue);padding-left:11px}
+.thread.unread .thread-name{font-weight:700}
+.t-av{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700}
+.t-body{flex:1;min-width:0}
+.t-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.thread-name{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.t-time{font-size:11px;color:var(--text3);flex-shrink:0}
+.t-prev{font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-dot{width:8px;height:8px;background:var(--brand);border-radius:50%;margin-top:5px;flex-shrink:0}
+
+/* ── CHAT VIEW ───────────────────────────────── */
+.chat-view{flex:1;display:flex;flex-direction:column;background:white;overflow:hidden}
+.chat-head{padding:10px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0;background:white}
+.chat-av{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:white;font-size:13px;font-weight:700}
+.chat-info .chat-name{font-size:14px;font-weight:700}
+.chat-info .chat-meta{font-size:12px;color:var(--text3);margin-top:1px}
+.online{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:4px;vertical-align:middle}
+.chat-acts{margin-left:auto;display:flex;gap:6px}
+.chat-act{width:30px;height:30px;border-radius:var(--radius);border:1px solid var(--border);background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text3)}
+.chat-act:hover{background:var(--bg)}
+.chat-act svg{width:15px;height:15px;fill:currentColor}
+
+/* AI Scheduling card inside chat */
+.ai-schedule-card{margin:10px 18px 4px;background:linear-gradient(135deg,#1e1b4b,#312e81);border-radius:var(--radius-md);padding:12px 14px;display:flex;gap:10px;align-items:flex-start;flex-shrink:0}
+.ai-schedule-card .ai-icon{width:28px;height:28px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ai-schedule-card .ai-icon svg{width:14px;height:14px;fill:#A78BFA}
+.ai-schedule-body{flex:1;min-width:0}
+.ai-schedule-label{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#A78BFA;margin-bottom:3px}
+.ai-schedule-text{font-size:12px;color:rgba(255,255,255,0.9);line-height:1.45}
+.ai-schedule-text strong{color:#FCD34D;font-weight:700}
+.ai-schedule-btns{display:flex;gap:6px;margin-top:7px}
+
+/* Announcement banner in chat */
+.ann-banner{margin:8px 18px 4px;padding:9px 12px;background:#FEF9C3;border:1px solid #F6C94E;border-radius:var(--radius);display:flex;gap:8px;align-items:flex-start;flex-shrink:0}
+.ann-banner svg{width:15px;height:15px;fill:#7A5C00;flex-shrink:0;margin-top:1px}
+.ann-banner-text{font-size:12px;color:#5A4400;line-height:1.4;flex:1}
+.ann-banner-text strong{font-weight:700}
+.ann-ack{background:#7A5C00;color:white;border:none;border-radius:var(--radius);padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font);white-space:nowrap;flex-shrink:0}
+
+/* Messages */
+.chat-msgs{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.date-div{display:flex;align-items:center;gap:8px;margin:4px 0}
+.date-div::before,.date-div::after{content:'';flex:1;height:1px;background:var(--bg)}
+.date-div span{font-size:11px;color:var(--text3);font-weight:700;white-space:nowrap}
+.msg{display:flex;gap:8px;align-items:flex-end}
+.msg.mine{flex-direction:row-reverse}
+.m-av{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:700}
+.bubble{max-width:72%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.5;word-break:break-word}
+.bubble.theirs{background:var(--bg);color:var(--text);border-bottom-left-radius:3px}
+.bubble.mine{background:var(--blue);color:white;border-bottom-right-radius:3px}
+/* Context-linked message */
+.bubble .ctx-link{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,0.15);border-radius:3px;padding:2px 6px;font-size:10px;font-weight:700;margin-top:5px;cursor:pointer;border:1px solid rgba(255,255,255,0.2)}
+.bubble.theirs .ctx-link{background:rgba(7,112,163,0.1);color:var(--blue);border-color:rgba(7,112,163,0.2)}
+.bubble .ctx-link svg{width:10px;height:10px;fill:currentColor}
+.m-time{font-size:10px;color:var(--text3);margin-top:2px}
+.msg.mine .m-time{text-align:right}
+/* Typing indicator */
+.typing{display:none;align-items:center;gap:8px}
+.typing.show{display:flex}
+.typing-dots{display:flex;gap:3px;align-items:center;background:var(--bg);padding:10px 14px;border-radius:12px;border-bottom-left-radius:3px}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:bounce 1.2s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* Read receipts bar */
+.rr-bar{background:var(--bg);border-top:1px solid var(--border);padding:6px 18px;display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text3);flex-shrink:0}
+.rr-pill{display:flex;align-items:center;gap:3px;background:white;border:1px solid var(--border);border-radius:20px;padding:2px 7px;font-size:10px;font-weight:700}
+.rr-pill.seen{border-color:var(--green);color:var(--green-dark)}
+.rr-pill svg{width:10px;height:10px;fill:currentColor}
+
+/* Chat input */
+.chat-input-area{border-top:1px solid var(--border);padding:10px 14px;background:white;display:flex;gap:8px;align-items:flex-end;flex-shrink:0}
+.input-wrap{flex:1;border:1px solid var(--border);border-radius:var(--radius-md);display:flex;align-items:flex-end;padding:6px 10px;gap:6px;transition:.15s}
+.input-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 2px rgba(7,112,163,0.15)}
+.chat-field{flex:1;border:none;outline:none;font-family:var(--font);font-size:13px;resize:none;min-height:20px;max-height:90px;line-height:1.4;background:transparent;color:var(--text)}
+.chat-field::placeholder{color:var(--text3)}
+.attach-btn{width:26px;height:26px;border:none;background:transparent;cursor:pointer;color:var(--text3);display:flex;align-items:center;justify-content:center}
+.attach-btn svg{width:15px;height:15px;fill:currentColor}
+.send-btn{width:36px;height:36px;border-radius:var(--radius);background:var(--blue);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.send-btn:hover{background:var(--blue-dark)}
+.send-btn svg{width:16px;height:16px;fill:white}
+
+/* ── CALENDAR ─────────────────────────────────── */
+.cal-wrap{padding:20px}
+.cal-layout{display:grid;grid-template-columns:1fr 272px;gap:16px}
+.cal-main-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.cal-main-head h2{font-size:18px;font-weight:700;flex:1}
+.cal-nav-btn{width:28px;height:28px;border-radius:var(--radius);border:1px solid var(--border);background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text3)}
+.cal-nav-btn:hover{background:var(--bg)}
+.cal-view-toggle{display:flex;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.cal-view-btn{padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;border:none;background:white;color:var(--text3);font-family:var(--font)}
+.cal-view-btn.active{background:var(--blue);color:white}
+.cal-grid-wrap{background:white;border-radius:var(--radius-md);box-shadow:var(--shadow);overflow:hidden}
+.cal-day-hdrs{display:grid;grid-template-columns:repeat(7,1fr);background:var(--bg)}
+.cal-dh{padding:7px;text-align:center;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-cell{min-height:95px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:5px;cursor:pointer;transition:.1s}
+.cal-cell:hover{background:var(--bg)}
+.cal-cell:nth-child(7n){border-right:none}
+.cal-cell.other .day-num{color:var(--border)}
+.cal-cell.today{background:var(--blue-light)}
+.day-num{font-size:12px;font-weight:700;color:var(--text);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:3px}
+.cal-cell.today .day-num{background:var(--blue);color:white}
+.cal-ev{font-size:11px;padding:2px 5px;border-radius:3px;margin-bottom:2px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.cal-ev.deadline{background:var(--red-light);color:var(--red)}
+.cal-ev.meeting{background:var(--blue-light);color:var(--blue)}
+.cal-ev.class{background:var(--green-light);color:var(--green-dark)}
+.cal-ev.ai{background:var(--purple-light);color:var(--purple)}
+/* Cal sidebar */
+.cal-sidebar{display:flex;flex-direction:column;gap:12px}
+.cal-mini{background:white;border-radius:var(--radius-md);box-shadow:var(--shadow);padding:12px}
+.cal-mini-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-mini-month{font-size:13px;font-weight:700}
+.cal-mini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-mini-dh{font-size:9px;font-weight:700;color:var(--text3);text-align:center;text-transform:uppercase;padding-bottom:3px}
+.cal-mini-d{font-size:11px;text-align:center;padding:3px;border-radius:50%;cursor:pointer;color:var(--text);display:flex;align-items:center;justify-content:center;aspect-ratio:1}
+.cal-mini-d:hover{background:var(--bg)}
+.cal-mini-d.today{background:var(--blue);color:white;font-weight:700}
+.cal-mini-d.other{color:var(--border)}
+.cal-mini-d.has{font-weight:700;color:var(--brand);text-decoration:underline}
+.cal-mini-d.today.has{color:white;text-decoration:none}
+.upcoming-box{background:white;border-radius:var(--radius-md);box-shadow:var(--shadow);padding:12px}
+.upcoming-box h3{font-size:13px;font-weight:700;margin-bottom:10px}
+.up-ev{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--bg);cursor:pointer}
+.up-ev:last-child{border-bottom:none}
+.up-color{width:3px;border-radius:2px;flex-shrink:0}
+.up-info{flex:1;min-width:0}
+.up-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up-meta{font-size:11px;color:var(--text3)}
+.ev-badge{font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;display:inline-block;margin-top:3px}
+/* Stats widget */
+.stats-box{background:white;border-radius:var(--radius-md);box-shadow:var(--shadow);padding:12px}
+.stats-box h3{font-size:13px;font-weight:700;margin-bottom:8px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-card{background:var(--bg);border-radius:var(--radius);padding:8px 10px}
+.stat-val{font-size:20px;font-weight:700;color:var(--text)}
+.stat-val.red{color:var(--red)}
+.stat-val.green{color:var(--green-dark)}
+.stat-label{font-size:10px;color:var(--text3);margin-top:1px}
+
+/* ── ANNOUNCEMENTS ───────────────────────────── */
+.ann-wrap{padding:20px}
+.ann-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.ann-header h1{font-size:20px;font-weight:700}
+.ann-cards{display:flex;flex-direction:column;gap:12px;max-width:860px}
+.ann-card{background:white;border-radius:var(--radius-md);box-shadow:var(--shadow);border-left:4px solid var(--brand);overflow:hidden}
+.ann-card-head{padding:12px 16px;display:flex;align-items:flex-start;gap:10px}
+.ann-card-av{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:white;font-size:13px;font-weight:700;background:var(--brand)}
+.ann-meta{flex:1}
+.ann-title{font-size:14px;font-weight:700;color:var(--blue);cursor:pointer;margin-bottom:2px}
+.ann-title:hover{text-decoration:underline}
+.ann-byline{font-size:12px;color:var(--text3)}
+.ann-body{padding:0 16px 12px;font-size:13px;color:var(--text2);line-height:1.65}
+.ann-footer{padding:8px 16px;background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.read-badge{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:3px}
+.read-badge.read{background:var(--green-light);color:var(--green-dark)}
+.read-badge.unread{background:var(--red-light);color:var(--red)}
+.read-badge svg{width:11px;height:11px;fill:currentColor}
+.read-count{font-size:11px;color:var(--text3);margin-left:auto}
+.ack-btn{font-size:11px;font-weight:700;color:var(--blue);background:none;border:1px solid var(--blue);border-radius:var(--radius);padding:3px 8px;cursor:pointer;font-family:var(--font)}
+.ack-btn:hover{background:var(--blue-light)}
+
+/* ── AI DASHBOARD ────────────────────────────── */
+.ai-dash{padding:20px}
+.ai-dash-header{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.ai-dash-header h1{font-size:20px;font-weight:700;flex:1}
+.ai-dash-badge{background:linear-gradient(135deg,#7C3AED,#4C1D95);color:white;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:5px}
+.ai-dash-badge svg{width:12px;height:12px;fill:white}
+.ai-section{margin-bottom:24px}
+.ai-section-title{font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.ai-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+/* Priority queue */
+.priority-list{display:flex;flex-direction:column;gap:8px}
+.priority-item{background:white;border-radius:var(--radius-md);box-shadow:var(--shadow);padding:12px 16px;display:flex;gap:12px;align-items:flex-start;border-left:4px solid var(--border)}
+.priority-item.p1{border-left-color:var(--red)}
+.priority-item.p2{border-left-color:var(--amber)}
+.priority-item.p3{border-left-color:var(--green)}
+.priority-rank{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0}
+.priority-rank.r1{background:var(--red)}
+.priority-rank.r2{background:var(--amber)}
+.priority-rank.r3{background:var(--green-dark)}
+.priority-body{flex:1;min-width:0}
+.priority-course{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.priority-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+.priority-reason{font-size:12px;color:var(--text3);line-height:1.4}
+.priority-due{font-size:11px;font-weight:700;padding:2px 7px;border-radius:3px;flex-shrink:0}
+.priority-due.urgent{background:var(--red-light);color:var(--red)}
+.priority-due.soon{background:var(--amber-light);color:#92400E}
+.priority-due.ok{background:var(--green-light);color:var(--green-dark)}
+/* Activity detection */
+.activity-list{display:flex;flex-direction:column;gap:8px}
+.activity-item{background:white;border-radius:var(--radius-md);box-shadow:var(--shadow);padding:12px 16px;display:flex;gap:10px;align-items:flex-start}
+.activity-item svg{width:16px;height:16px;flex-shrink:0;margin-top:2px}
+.activity-item.warn svg{fill:var(--amber)}
+.activity-item.alert svg{fill:var(--red)}
+.activity-item.ok svg{fill:var(--green-dark)}
+.activity-text{font-size:13px;color:var(--text);line-height:1.5;flex:1}
+.activity-text strong{font-weight:700}
+.activity-action{font-size:11px;font-weight:700;color:var(--blue);cursor:pointer;white-space:nowrap;padding-top:2px}
+/* Instructor visibility */
+.visibility-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.vis-card{background:white;border-radius:var(--radius-md);box-shadow:var(--shadow);padding:14px}
+.vis-card-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.vis-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:11px;font-weight:700;flex-shrink:0}
+.vis-name{font-size:13px;font-weight:700}
+.vis-status{font-size:11px;color:var(--text3);margin-bottom:6px}
+.vis-bar{height:4px;background:var(--bg);border-radius:2px;overflow:hidden}
+.vis-bar-fill{height:100%;border-radius:2px;transition:.3s}
+.vis-pct{font-size:10px;color:var(--text3);margin-top:3px}
+.vis-risk{font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;display:inline-block;margin-top:4px}
+.vis-risk.high{background:var(--red-light);color:var(--red)}
+.vis-risk.med{background:var(--amber-light);color:#92400E}
+.vis-risk.low{background:var(--green-light);color:var(--green-dark)}
+
+/* ── MODALS ──────────────────────────────────── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;display:none;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:white;border-radius:var(--radius-md);box-shadow:var(--shadow-lg);width:500px;max-height:80vh;overflow-y:auto}
+.modal-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-size:15px;font-weight:700}
+.modal-close{width:26px;height:26px;border-radius:var(--radius);border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text3)}
+.modal-close svg{width:16px;height:16px;fill:currentColor}
+.modal-body{padding:18px}
+.modal-foot{padding:10px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.btn-primary{background:var(--blue);color:white;border:none;border-radius:var(--radius);padding:7px 16px;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer}
+.btn-secondary{background:white;color:var(--text2);border:1px solid var(--border);border-radius:var(--radius);padding:7px 16px;font-family:var(--font);font-size:13px;cursor:pointer}
+.form-group{margin-bottom:12px}
+.form-label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.form-input{width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-family:var(--font);font-size:13px;outline:none;transition:.15s}
+.form-input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(7,112,163,0.15)}
+
+/* ── TOAST ───────────────────────────────────── */
+#toast{position:fixed;bottom:24px;right:20px;background:var(--text);color:white;padding:10px 16px;border-radius:var(--radius-md);font-size:13px;z-index:600;box-shadow:var(--shadow-lg);transform:translateY(20px);opacity:0;transition:.3s;pointer-events:none;display:flex;align-items:center;gap:8px;max-width:380px}
+#toast.show{transform:translateY(0);opacity:1}
+#toast svg{width:16px;height:16px;fill:var(--green);flex-shrink:0}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* AI scheduling modal */
+.schedule-modal{width:460px}
+.schedule-members{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.schedule-member{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg);border-radius:var(--radius)}
+.s-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:700;flex-shrink:0}
+.s-name{font-size:13px;flex:1}
+.s-status{font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px}
+.s-status.free{background:var(--green-light);color:var(--green-dark)}
+.s-status.busy{background:var(--red-light);color:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- GLOBAL NAV -->
+<nav id="gnav">
+  <div class="gnav-logo" onclick="go('dash')">
+    <svg viewBox="0 0 40 40"><path d="M20 4C11.16 4 4 11.16 4 20s7.16 16 16 16 16-7.16 16-16S28.84 4 20 4zm0 28c-6.62 0-12-5.38-12-12S13.38 8 20 8s12 5.38 12 12-5.38 12-12 12z"/><path d="M20 12c-4.42 0-8 3.58-8 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm0 12c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/></svg>
+  </div>
+  <div class="gnav-items">
+    <div class="gi active" id="gi-dash" onclick="go('dash')">
+      <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="gi" id="gi-modules" onclick="go('modules')">
+      <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+      <span>Courses</span>
+    </div>
+    <div class="gi" id="gi-calendar" onclick="go('calendar')">
+      <svg viewBox="0 0 24 24"><path d="M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z"/></svg>
+      <span>Calendar</span>
+    </div>
+    <div class="gi" id="gi-msg" onclick="go('msg')">
+      <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+      <span>Inbox</span>
+      <div class="nb">5</div>
+    </div>
+    <div class="gi" id="gi-ann" onclick="go('ann')">
+      <svg viewBox="0 0 24 24"><path d="M18 11v-1c0-3.87-3.13-7-7-7S4 6.13 4 10v1c0 1.66 1.34 3 3 3h1V10H7v-1a4 4 0 014-4 4 4 0 014 4v1h-1v4h1c1.66 0 3-1.34 3-3zm-5 8H9v-1H7v1c0 1.1.9 2 2 2h6c1.1 0 2-.9 2-2v-1h-2v1h-2z"/></svg>
+      <span>Announce</span>
+      <div class="nb green">2</div>
+    </div>
+    <div class="gi" id="gi-ai" onclick="go('ai')">
+      <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+      <span>AI Engine</span>
+      <div class="nb" style="background:#7C3AED">3</div>
+    </div>
+  </div>
+  <div class="gnav-spacer"></div>
+  <div style="padding-bottom:10px;width:100%;display:flex;flex-direction:column;align-items:center">
+    <div class="gi" style="width:100%;flex-direction:column;align-items:center;padding:8px 0">
+      <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:#BCC3C9"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+      <span style="font-size:10px;color:#BCC3C9">Help</span>
+    </div>
+    <div class="gnav-avatar">MM</div>
+  </div>
+</nav>
+
+<!-- TOPBAR -->
+<header id="topbar">
+  <div class="tb-crumb">
+    <span class="tb-course" onclick="go('modules')">BUS 286 — Project Management</span>
+    <span class="tb-sep">›</span>
+    <span class="tb-curr" id="tb-curr">Dashboard</span>
+  </div>
+  <div class="tb-right">
+    <div class="tb-search">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <input type="text" placeholder="Search Canvas...">
+    </div>
+    <button class="tb-btn" onclick="toast('You have 3 new announcements and 2 AI nudges')">
+      <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+      <div class="tb-dot"></div>
+    </button>
+    <button class="tb-btn" onclick="openModal('compose')">
+      <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- COURSE NAV -->
+<nav id="cnav">
+  <div class="cnav-head"><div class="cnav-title">BUS 286</div></div>
+  <a class="ci" onclick="go('dash')" id="ci-dash">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home
+  </a>
+  <a class="ci" onclick="go('ann')" id="ci-ann">
+    <svg viewBox="0 0 24 24"><path d="M18 11v-1c0-3.87-3.13-7-7-7S4 6.13 4 10v1c0 1.66 1.34 3 3 3h1V10H7v-1a4 4 0 014-4 4 4 0 014 4v1h-1v4h1c1.66 0 3-1.34 3-3z"/></svg>
+    Announcements<span class="badge">2</span>
+  </a>
+  <a class="ci active" onclick="go('modules')" id="ci-modules">
+    <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+    Modules
+  </a>
+  <a class="ci" onclick="toast('Assignments — 3 upcoming, 1 due soon')">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14H7v-2h5v2zm5-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+    Assignments
+  </a>
+  <a class="ci" onclick="toast('Gradebook — BUS 286 current grade: A-')">
+    <svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+    Grades
+  </a>
+  <a class="ci" onclick="go('msg')" id="ci-msg">
+    <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+    Group Chat<span class="new-badge">NEW</span>
+  </a>
+  <a class="ci" onclick="go('calendar')" id="ci-cal">
+    <svg viewBox="0 0 24 24"><path d="M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z"/></svg>
+    Calendar<span class="new-badge">NEW</span>
+  </a>
+  <a class="ci" onclick="go('ai')" id="ci-ai">
+    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+    AI Coordinator<span class="new-badge" style="background:#7C3AED">NEW</span>
+  </a>
+  <a class="ci" onclick="toast('People and Groups')">
+    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+    People
+  </a>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main id="main">
+
+  <!-- DASHBOARD -->
+  <div id="pane-dash" class="pane active">
+    <!-- AI Priority Banner -->
+    <div class="ai-banner" id="ai-top-banner">
+      <div class="ai-banner-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+      </div>
+      <div class="ai-banner-body">
+        <div class="ai-banner-label">AI Coordinator — Smart Deadline Digest</div>
+        <div class="ai-banner-text">You have <strong>3 deadlines this week</strong>. The <strong>BUS 286 Final Report</strong> requires the most time based on its file submission type and your current module progress. Starting today gives you <strong>3 days of buffer</strong>.</div>
+        <div class="ai-banner-actions">
+          <button class="ai-btn primary" onclick="go('ai')">View Priority Queue</button>
+          <button class="ai-btn ghost" onclick="go('calendar')">Open Calendar</button>
+          <button class="ai-btn ghost" onclick="toast('Nudge snoozed until tomorrow 9 AM')">Snooze</button>
+        </div>
+      </div>
+      <button class="ai-dismiss" onclick="document.getElementById('ai-top-banner').style.display='none'">×</button>
+    </div>
+    <div class="dash-wrap">
+      <div class="dash-header">
+        <h1>Dashboard</h1>
+        <button class="btn-primary" onclick="go('modules')">Open BUS 286</button>
+      </div>
+      <div class="course-cards">
+        <div class="cc" onclick="go('modules')">
+          <div class="cc-banner" style="background:linear-gradient(135deg,#E66000,#C55A00)"><h3>BUS 286 — Project Management</h3></div>
+          <div class="cc-body"><div class="cc-meta">Spring 2025 · SJSU</div><div class="cc-instructor">Dr. Sharon Qi</div></div>
+          <div class="cc-footer">
+            <span class="cc-link" onclick="event.stopPropagation();go('msg')">Group Chat (5)</span>
+            <span class="cc-link" onclick="event.stopPropagation();go('calendar')">Calendar</span>
+            <span class="cc-link" onclick="event.stopPropagation();go('ai')">AI Engine</span>
+          </div>
+        </div>
+        <div class="cc" onclick="toast('CS 151 — OOP')">
+          <div class="cc-banner" style="background:linear-gradient(135deg,#6B2D8B,#4A1C6A)"><h3>CS 151 — Object Oriented Programming</h3></div>
+          <div class="cc-body"><div class="cc-meta">Spring 2025 · SJSU</div><div class="cc-instructor">Prof. Anderson</div></div>
+          <div class="cc-footer"><span class="cc-link">Lab 4 due in 7 days</span></div>
+        </div>
+        <div class="cc" onclick="toast('MKTG 110 — Marketing')">
+          <div class="cc-banner" style="background:linear-gradient(135deg,#0770A3,#055F8A)"><h3>MKTG 110 — Principles of Marketing</h3></div>
+          <div class="cc-body"><div class="cc-meta">Spring 2025 · SJSU</div><div class="cc-instructor">Prof. Chen</div></div>
+          <div class="cc-footer"><span class="cc-link">Midterm · May 21</span></div>
+        </div>
+        <div class="cc" onclick="toast('MATH 32 — Calculus II')">
+          <div class="cc-banner" style="background:linear-gradient(135deg,#00AC18,#007A12)"><h3>MATH 32 — Calculus II</h3></div>
+          <div class="cc-body"><div class="cc-meta">Spring 2025 · SJSU</div><div class="cc-instructor">Prof. Nguyen</div></div>
+          <div class="cc-footer"><span class="cc-link">HW 7 due May 23</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULES -->
+  <div id="pane-modules" class="pane">
+    <div class="modules-wrap">
+      <div class="modules-header">
+        <h1>BUS 286 — Project Management</h1>
+        <div class="modules-actions">
+          <button class="btn-secondary" onclick="go('calendar')">📅 Calendar</button>
+          <button class="btn-secondary" onclick="go('ai')">🤖 AI Engine</button>
+          <button class="btn-primary" onclick="go('msg')">💬 Group Chat</button>
+        </div>
+      </div>
+      <div class="mod-block">
+        <div class="mod-head"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg><h3>Module 1 — Project Planning</h3><span style="font-size:11px;opacity:.7;margin-left:auto">Completed</span></div>
+        <div class="mod-item"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg><span class="mod-item-title" onclick="toast('Opening: Scope Statement')">Scope Statement</span><span class="status done">Submitted</span></div>
+        <div class="mod-item"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg><span class="mod-item-title" onclick="toast('Opening: WBS Document')">Work Breakdown Structure</span><span class="status done">Submitted</span></div>
+        <div class="mod-item"><svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg><span class="mod-item-title" onclick="toast('Quiz: 100% — Perfect score')">Quiz: Project Planning Concepts</span><span class="status done">100%</span></div>
+      </div>
+      <div class="mod-block">
+        <div class="mod-head"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg><h3>Module 2 — System Design and Architecture</h3><span style="font-size:11px;opacity:.7;margin-left:auto">In Progress</span></div>
+        <div class="mod-item"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg><span class="mod-item-title" onclick="toast('Reading: System Architecture Overview')">Reading: System Architecture Overview</span><span class="status done">Read</span></div>
+        <div class="mod-item"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg><span class="mod-item-title" onclick="toast('Opening: ISCCS Architecture Diagram assignment')">Assignment: ISCCS Architecture Diagram</span><span class="mod-item-due">Due May 13</span><span class="status due">Due Soon</span></div>
+        <div class="mod-item"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg><span class="mod-item-title" onclick="go('msg')">Group Discussion: Design Decisions (linked to assignment)</span><span class="status soon">Reply needed</span></div>
+      </div>
+      <div class="mod-block">
+        <div class="mod-head"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg><h3>Module 3 — Final Project Deliverables</h3><span style="font-size:11px;opacity:.7;margin-left:auto">Upcoming</span></div>
+        <div class="mod-item"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg><span class="mod-item-title" onclick="toast('Final Report Upload — submit PDF by 11:59 PM')">Final Report Upload</span><span class="mod-item-due">May 13 · 11:59 PM</span><span class="status upcoming">Upcoming</span></div>
+        <div class="mod-item"><svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg><span class="mod-item-title" onclick="toast('Presentation Slides — upload by 9:00 AM May 14')">Presentation Slides Upload</span><span class="mod-item-due">May 14 · 9:00 AM</span><span class="status upcoming">Upcoming</span></div>
+        <div class="mod-item"><svg viewBox="0 0 24 24"><path d="M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z"/></svg><span class="mod-item-title" onclick="go('calendar')">Presentation Day — May 14 · 10:00 AM · Engineering 189</span><span class="status due">Add to Calendar</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MESSAGING -->
+  <div id="pane-msg" class="pane-flex" style="height:calc(100vh - 52px)">
+    <div class="msg-sidebar">
+      <div class="msg-head">
+        <h2>Inbox</h2>
+        <button class="compose-btn" onclick="openModal('compose')">+ Compose</button>
+      </div>
+      <div class="msg-tabs">
+        <div class="mtab active" onclick="switchTab(this)">Groups</div>
+        <div class="mtab" onclick="switchTab(this)">Direct</div>
+        <div class="mtab" onclick="switchTab(this)">Instructors</div>
+      </div>
+      <div class="msg-list">
+        <div class="thread unread active" onclick="selThread(this,'g6')">
+          <div class="t-av" style="background:#E66000">G6</div>
+          <div class="t-body">
+            <div class="t-top"><span class="thread-name">BUS 286 — Group 6</span><span class="t-time">2m</span></div>
+            <div class="t-prev">Rohith: final report PDF is up ✓</div>
+          </div>
+          <div class="t-dot"></div>
+        </div>
+        <div class="thread unread" onclick="selThread(this,'cs')">
+          <div class="t-av" style="background:#6B2D8B">CS</div>
+          <div class="t-body">
+            <div class="t-top"><span class="thread-name">CS 151 — Study Group</span><span class="t-time">1h</span></div>
+            <div class="t-prev">Anyone done Lab 4 yet?</div>
+          </div>
+          <div class="t-dot"></div>
+        </div>
+        <div class="thread" onclick="selThread(this,'mktg')">
+          <div class="t-av" style="background:#0770A3">MK</div>
+          <div class="t-body">
+            <div class="t-top"><span class="thread-name">MKTG 110 — Project</span><span class="t-time">3h</span></div>
+            <div class="t-prev">Slides look great!</div>
+          </div>
+        </div>
+        <div class="thread" onclick="selThread(this,'qi')">
+          <div class="t-av" style="background:#394B58">Dr</div>
+          <div class="t-body">
+            <div class="t-top"><span class="thread-name">Dr. Sharon Qi</span><span class="t-time">Yesterday</span></div>
+            <div class="t-prev">Great progress — feedback attached</div>
+          </div>
+        </div>
+        <div class="thread" onclick="selThread(this,'bm')">
+          <div class="t-av" style="background:#00AC18">BM</div>
+          <div class="t-body">
+            <div class="t-top"><span class="thread-name">Brandon Martinez</span><span class="t-time">Yesterday</span></div>
+            <div class="t-prev">EVM analysis done — review?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-view">
+      <div class="chat-head">
+        <div class="chat-av" style="background:#E66000">G6</div>
+        <div class="chat-info">
+          <div class="chat-name">BUS 286 — Group 6</div>
+          <div class="chat-meta"><span class="online"></span>5 members active · Martha, Brandon, Kevin, Sourabh, Rohith</div>
+        </div>
+        <div class="chat-acts">
+          <button class="chat-act" onclick="toast('Starting video call...')" title="Video call"><svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg></button>
+          <button class="chat-act" onclick="toast('Pinned: Submission checklist, Meeting notes May 8')" title="Pinned"><svg viewBox="0 0 24 24"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/></svg></button>
+          <button class="chat-act" onclick="toast('Files: Final_Report.pdf, Presentation.pptx, EVM_Analysis.xlsx')" title="Files"><svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg></button>
+        </div>
+      </div>
+
+      <!-- AI Auto-Schedule Suggestion (Capability 2) -->
+      <div class="ai-schedule-card" id="ai-sched-card">
+        <div class="ai-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg></div>
+        <div class="ai-schedule-body">
+          <div class="ai-schedule-label">AI Coordinator — Auto Group Scheduling</div>
+          <div class="ai-schedule-text">All <strong>5 Group 6 members</strong> have open calendar blocks <strong>today 3:00 to 4:30 PM</strong>. Would you like to schedule your final run-through meeting and send calendar invites?</div>
+          <div class="ai-schedule-btns">
+            <button class="ai-btn primary" onclick="scheduleAccept()">Schedule Meeting</button>
+            <button class="ai-btn ghost" onclick="document.getElementById('ai-sched-card').style.display='none';toast('Suggestion dismissed')">Dismiss</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instructor Announcement Banner -->
+      <div class="ann-banner">
+        <svg viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+        <div class="ann-banner-text"><strong>Instructor:</strong> Final presentations are <strong>May 14 at 10:00 AM</strong>. Upload slides by 9 AM. Acknowledgement required.</div>
+        <button class="ann-ack" onclick="this.textContent='✓ Acknowledged';this.style.background='#007A12';toast('Acknowledged — Dr. Qi notified')">Acknowledge</button>
+      </div>
+
+      <div class="chat-msgs" id="chat-msgs">
+        <div class="date-div"><span>Today, May 9, 2025</span></div>
+
+        <div class="msg">
+          <div class="m-av" style="background:#00AC18">BM</div>
+          <div>
+            <div class="bubble theirs">
+              EVM section is done — budget variance is tracking well, we're under budget 🎉
+              <div><span class="ctx-link" onclick="toast('Opening: EVM Analysis — BUS 286 Assignment')"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg> Linked: EVM Analysis Assignment</span></div>
+            </div>
+            <div class="m-time">Brandon Martinez · 9:12 AM</div>
+          </div>
+        </div>
+
+        <div class="msg">
+          <div class="m-av" style="background:#6B2D8B">KM</div>
+          <div>
+            <div class="bubble theirs">
+              Updated the system architecture diagram in group files. API flow is much cleaner now.
+              <div><span class="ctx-link" onclick="toast('Opening: System Architecture assignment — Module 2')"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg> Linked: Architecture Diagram (Module 2)</span></div>
+            </div>
+            <div class="m-time">Kevin Marku · 9:18 AM</div>
+          </div>
+        </div>
+
+        <div class="msg mine">
+          <div class="m-av" style="background:#E66000">MM</div>
+          <div>
+            <div class="bubble mine">Great work! @Rohith can you confirm the QA checklist is done before 5 PM? We need it for the final submission.
+              <div><span class="ctx-link" onclick="toast('Opening: Final Report Upload — Module 3')"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg> Linked: Final Report Upload</span></div>
+            </div>
+            <div class="m-time">9:25 AM · You</div>
+          </div>
+        </div>
+
+        <div class="msg">
+          <div class="m-av" style="background:#C55A00">RK</div>
+          <div>
+            <div class="bubble theirs">On it! Bug tracking at 94% resolved. Final report PDF is uploaded to Canvas ✓ Running last validation pass.</div>
+            <div class="m-time">Rohith K. · 9:41 AM</div>
+          </div>
+        </div>
+
+        <div class="msg">
+          <div class="m-av" style="background:#0770A3">SM</div>
+          <div>
+            <div class="bubble theirs">
+              Figma mockups finalized! Presentation slides updated with latest screenshots.
+              <div><span class="ctx-link" onclick="toast('Opening: Presentation Slides Upload — Module 3')"><svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg> Linked: Slides Upload (Module 3)</span></div>
+            </div>
+            <div class="m-time">Sourabh M. · 10:02 AM</div>
+          </div>
+        </div>
+
+        <div class="msg mine">
+          <div class="m-av" style="background:#E66000">MM</div>
+          <div>
+            <div class="bubble mine">Perfect. Meeting at 3 PM today for final run-through. Canvas calendar invite sent to everyone!</div>
+            <div class="m-time">10:15 AM · You</div>
+          </div>
+        </div>
+
+        <div class="msg">
+          <div class="m-av" style="background:#00AC18">BM</div>
+          <div>
+            <div class="bubble theirs">Calendar invite received — see everyone at 3 PM 👍</div>
+            <div class="m-time">Brandon Martinez · 10:17 AM</div>
+          </div>
+        </div>
+
+        <div class="typing" id="typing">
+          <div class="m-av" style="background:#6B2D8B;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:700;flex-shrink:0">KM</div>
+          <div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>
+        </div>
+      </div>
+
+      <div class="rr-bar">
+        <svg style="width:12px;height:12px;fill:var(--text3)" viewBox="0 0 24 24"><path d="M18 7l-1.41-1.41-6.34 6.34 1.41 1.41L18 7zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12-1.42-1.41zM.41 13.41L6 19l1.41-1.41L1.83 12 .41 13.41z"/></svg>
+        <span>Read by:</span>
+        <div class="rr-pill seen"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Brandon</div>
+        <div class="rr-pill seen"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Kevin</div>
+        <div class="rr-pill seen"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Sourabh</div>
+        <div class="rr-pill" style="color:var(--text3)">Rohith (pending)</div>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="input-wrap">
+          <button class="attach-btn" onclick="toast('Attach from Canvas, Google Drive, or device')"><svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg></button>
+          <textarea id="chat-field" class="chat-field" placeholder="Message Group 6 — press Enter to send..." rows="1" onkeydown="chatKey(event)" oninput="autoH(this)"></textarea>
+        </div>
+        <button class="send-btn" onclick="sendMsg()"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div id="pane-calendar" class="pane">
+    <div class="cal-wrap">
+      <div class="cal-layout">
+        <div>
+          <div class="cal-main-head">
+            <button class="cal-nav-btn" onclick="toast('April 2025')">‹</button>
+            <h2>May 2025</h2>
+            <button class="cal-nav-btn" onclick="toast('June 2025')">›</button>
+            <button class="btn-secondary" onclick="toast('Today: May 9, 2025')">Today</button>
+            <div class="cal-view-toggle">
+              <button class="cal-view-btn" onclick="switchCalView(this)">Month</button>
+              <button class="cal-view-btn active" onclick="switchCalView(this)">Week</button>
+              <button class="cal-view-btn" onclick="switchCalView(this)">Day</button>
+            </div>
+            <button class="btn-primary" onclick="openModal('event')">+ Event</button>
+          </div>
+          <div class="cal-grid-wrap">
+            <div class="cal-day-hdrs">
+              <div class="cal-dh">Sun</div><div class="cal-dh">Mon</div><div class="cal-dh">Tue</div><div class="cal-dh">Wed</div><div class="cal-dh">Thu</div><div class="cal-dh">Fri</div><div class="cal-dh">Sat</div>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+        </div>
+        <div class="cal-sidebar">
+          <div class="cal-mini">
+            <div class="cal-mini-head">
+              <span class="cal-mini-month">May 2025</span>
+              <div style="display:flex;gap:4px"><button class="cal-nav-btn" style="width:22px;height:22px">‹</button><button class="cal-nav-btn" style="width:22px;height:22px">›</button></div>
+            </div>
+            <div class="cal-mini-grid" id="cal-mini"></div>
+          </div>
+          <div class="upcoming-box">
+            <h3>Upcoming</h3>
+            <div class="up-ev" onclick="toast('Group 6 Final Run-Through — Zoom link in group chat')"><div class="up-color" style="background:#0770A3"></div><div class="up-info"><div class="up-title">Group 6 Final Run-Through</div><div class="up-meta">Today · 3:00 – 4:00 PM</div><span class="ev-badge" style="background:var(--blue-light);color:var(--blue)">AI Scheduled</span></div></div>
+            <div class="up-ev" onclick="toast('BUS 286 Final Submission — Modules > Final Deliverables')"><div class="up-color" style="background:var(--red)"></div><div class="up-info"><div class="up-title">BUS 286 — Final Submission</div><div class="up-meta">May 13 · 11:59 PM</div><span class="ev-badge" style="background:var(--red-light);color:var(--red)">Deadline</span></div></div>
+            <div class="up-ev" onclick="toast('ISCCS Presentation — Engineering 189, Dr. Qi')"><div class="up-color" style="background:var(--red)"></div><div class="up-info"><div class="up-title">ISCCS Presentation Day</div><div class="up-meta">May 14 · 10:00 AM</div><span class="ev-badge" style="background:var(--red-light);color:var(--red)">Deadline</span></div></div>
+            <div class="up-ev" onclick="toast('CS 151 Lab 4 — GitHub Classroom')"><div class="up-color" style="background:var(--purple)"></div><div class="up-info"><div class="up-title">CS 151 — Lab 4 Due</div><div class="up-meta">May 16 · 11:59 PM</div><span class="ev-badge" style="background:var(--purple-light);color:var(--purple)">Class</span></div></div>
+            <div class="up-ev" onclick="toast('MKTG 110 Midterm — Classroom 201')"><div class="up-color" style="background:var(--blue)"></div><div class="up-info"><div class="up-title">MKTG 110 — Midterm</div><div class="up-meta">May 21 · 9:00 AM</div><span class="ev-badge" style="background:var(--blue-light);color:var(--blue)">Class</span></div></div>
+          </div>
+          <div class="stats-box">
+            <h3>This Week</h3>
+            <div class="stats-grid">
+              <div class="stat-card"><div class="stat-val red">2</div><div class="stat-label">Deadlines due</div></div>
+              <div class="stat-card"><div class="stat-val">3</div><div class="stat-label">AI suggestions</div></div>
+              <div class="stat-card"><div class="stat-val">5</div><div class="stat-label">Unread msgs</div></div>
+              <div class="stat-card"><div class="stat-val green">94%</div><div class="stat-label">QA resolved</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANNOUNCEMENTS -->
+  <div id="pane-ann" class="pane">
+    <div class="ann-wrap">
+      <div class="ann-header">
+        <h1>Announcements</h1>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:12px;color:var(--text3)">Read receipts: ON</span>
+          <button class="btn-primary" onclick="openModal('announce')">+ New Announcement</button>
+        </div>
+      </div>
+      <div class="ann-cards">
+        <div class="ann-card" id="ann1">
+          <div class="ann-card-head">
+            <div class="ann-card-av">SQ</div>
+            <div class="ann-meta">
+              <div class="ann-title" onclick="toast('Opening announcement detail')">Final Presentation Schedule — May 14 at 10:00 AM</div>
+              <div class="ann-byline">Dr. Sharon Qi · BUS 286 · May 8, 2025 at 3:45 PM</div>
+            </div>
+          </div>
+          <div class="ann-body">All groups must be ready to present on <strong>Wednesday, May 14 starting at 10:00 AM</strong> in Engineering Room 189. Presentation order: Groups 1–3 morning, Groups 4–6 afternoon. Upload slides by 9:00 AM — late uploads result in a 10-point deduction. Acknowledge this announcement to confirm you have read it.</div>
+          <div class="ann-footer">
+            <div class="read-badge unread" id="badge-ann1"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>Not Acknowledged</div>
+            <span style="font-size:11px;color:var(--text3)">Requires acknowledgement</span>
+            <span class="read-count">Read by 14 / 28 students</span>
+            <button class="ack-btn" onclick="ackAnn('1',this)">Acknowledge ✓</button>
+          </div>
+        </div>
+        <div class="ann-card" style="border-left-color:var(--blue)">
+          <div class="ann-card-head">
+            <div class="ann-card-av" style="background:var(--blue)">SQ</div>
+            <div class="ann-meta">
+              <div class="ann-title">ISCCS Project — Mid-point Feedback</div>
+              <div class="ann-byline">Dr. Sharon Qi · BUS 286 · May 6, 2025 at 11:20 AM</div>
+            </div>
+          </div>
+          <div class="ann-body">Excellent work overall — problem framing is strong, architecture well-considered. Focus for finals: (1) tighten EVM with specific variance numbers, (2) ensure QA checklist maps to each feature, (3) practice the business case narrative for the first 2 minutes of your presentation.</div>
+          <div class="ann-footer">
+            <div class="read-badge read"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Read</div>
+            <span class="read-count">Read by 26 / 28 students</span>
+          </div>
+        </div>
+        <div class="ann-card" style="border-left-color:var(--green)">
+          <div class="ann-card-head">
+            <div class="ann-card-av" style="background:var(--green-dark)">SQ</div>
+            <div class="ann-meta">
+              <div class="ann-title">Extended Office Hours — Finals Week May 12–14</div>
+              <div class="ann-byline">Dr. Sharon Qi · BUS 286 · May 4, 2025 at 9:00 AM</div>
+            </div>
+          </div>
+          <div class="ann-body">Extended office hours during finals week: Monday and Tuesday May 12–13, 2:00–5:00 PM in Faculty Office 310. Walk-in welcome. Come with your slides and we can do a practice run.</div>
+          <div class="ann-footer">
+            <div class="read-badge read"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Read</div>
+            <span class="read-count">Read by 28 / 28 students</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI COORDINATION ENGINE DASHBOARD -->
+  <div id="pane-ai" class="pane">
+    <div class="ai-dash">
+      <div class="ai-dash-header">
+        <h1>AI Coordination Engine</h1>
+        <div class="ai-dash-badge"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>Canvas Intelligence · Beta</div>
+        <button class="btn-secondary" onclick="toast('AI settings — notification frequency, opt-out preferences, data sharing')">Settings</button>
+      </div>
+
+      <!-- Capability 1: Smart Deadline Aggregation -->
+      <div class="ai-section">
+        <div class="ai-section-title">Capability 1 — Smart Deadline Prioritization</div>
+        <div class="priority-list">
+          <div class="priority-item p1">
+            <div class="priority-rank r1">1</div>
+            <div class="priority-body">
+              <div class="priority-course">BUS 286 — Project Management</div>
+              <div class="priority-title">Final Report Upload</div>
+              <div class="priority-reason">Highest priority — file submission type, 47% of your current module progress remaining, and highest grade weight. Starting today gives you 3 days of buffer.</div>
+            </div>
+            <div><div class="priority-due urgent">May 13 · 11:59 PM</div><button class="ai-btn primary" style="margin-top:6px;font-size:10px" onclick="toast('Opening: Final Report Upload — Module 3')">Open Assignment</button></div>
+          </div>
+          <div class="priority-item p2">
+            <div class="priority-rank r2">2</div>
+            <div class="priority-body">
+              <div class="priority-course">BUS 286 — Project Management</div>
+              <div class="priority-title">Presentation Slides Upload</div>
+              <div class="priority-reason">Depends on final report completion. AI recommends completing by May 13 PM to allow review time before the 9 AM upload deadline.</div>
+            </div>
+            <div><div class="priority-due soon">May 14 · 9:00 AM</div></div>
+          </div>
+          <div class="priority-item p3">
+            <div class="priority-rank r3">3</div>
+            <div class="priority-body">
+              <div class="priority-course">CS 151 — Object Oriented Programming</div>
+              <div class="priority-title">Lab 4 — OOP Inheritance</div>
+              <div class="priority-reason">7 days remaining. Based on your past lab completion pace (avg. 3.2 hours), you have comfortable buffer. Recommended start: May 13.</div>
+            </div>
+            <div><div class="priority-due ok">May 16 · 11:59 PM</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Capability 4: Missed Activity Detection -->
+      <div class="ai-section">
+        <div class="ai-section-title">Capability 4 — Missed Activity Detection</div>
+        <div class="activity-list">
+          <div class="activity-item warn">
+            <svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+            <div class="activity-text">You have not opened <strong>Module 3</strong> yet. The Final Report Upload within that module is due in <strong>4 days</strong>. Opening it now takes approximately 15 minutes to review requirements.</div>
+            <span class="activity-action" onclick="go('modules')">Open Module 3</span>
+          </div>
+          <div class="activity-item alert">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            <div class="activity-text"><strong>Rohith</strong> has not opened the group chat in <strong>18 hours</strong> and has not acknowledged the final presentation announcement. Consider sending a direct message.</div>
+            <span class="activity-action" onclick="go('msg')">Send Direct Message</span>
+          </div>
+          <div class="activity-item ok">
+            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            <div class="activity-text">All other group members have reviewed the latest instructor announcements and are active in the group chat. No further nudges needed for this week.</div>
+            <span class="activity-action" onclick="go('ann')">View Announcements</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Capability 5: Instructor Visibility Layer -->
+      <div class="ai-section">
+        <div class="ai-section-title">Capability 5 — Instructor Visibility Dashboard</div>
+        <div style="background:var(--blue-light);border-radius:var(--radius);padding:8px 12px;font-size:12px;color:var(--blue);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px">
+          <svg style="width:14px;height:14px;fill:var(--blue)" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          This view is available to Dr. Sharon Qi — shows engagement signals across all 28 students in BUS 286
+        </div>
+        <div class="visibility-grid">
+          <div class="vis-card">
+            <div class="vis-card-top"><div class="vis-av" style="background:#E66000">MM</div><div class="vis-name">Martha Maranga</div></div>
+            <div class="vis-status">Last active: 10 minutes ago</div>
+            <div class="vis-bar"><div class="vis-bar-fill" style="width:95%;background:var(--green-dark)"></div></div>
+            <div class="vis-pct">Engagement: 95%</div>
+            <span class="vis-risk low">Low Risk</span>
+          </div>
+          <div class="vis-card">
+            <div class="vis-card-top"><div class="vis-av" style="background:#00AC18">BM</div><div class="vis-name">Brandon Martinez</div></div>
+            <div class="vis-status">Last active: 32 minutes ago</div>
+            <div class="vis-bar"><div class="vis-bar-fill" style="width:88%;background:var(--green-dark)"></div></div>
+            <div class="vis-pct">Engagement: 88%</div>
+            <span class="vis-risk low">Low Risk</span>
+          </div>
+          <div class="vis-card">
+            <div class="vis-card-top"><div class="vis-av" style="background:#6B2D8B">KM</div><div class="vis-name">Kevin Marku</div></div>
+            <div class="vis-status">Last active: 1 hour ago</div>
+            <div class="vis-bar"><div class="vis-bar-fill" style="width:91%;background:var(--green-dark)"></div></div>
+            <div class="vis-pct">Engagement: 91%</div>
+            <span class="vis-risk low">Low Risk</span>
+          </div>
+          <div class="vis-card">
+            <div class="vis-card-top"><div class="vis-av" style="background:#0770A3">SM</div><div class="vis-name">Sourabh Mahajan</div></div>
+            <div class="vis-status">Last active: 45 minutes ago</div>
+            <div class="vis-bar"><div class="vis-bar-fill" style="width:84%;background:var(--amber)"></div></div>
+            <div class="vis-pct">Engagement: 84%</div>
+            <span class="vis-risk med">Medium Risk</span>
+          </div>
+          <div class="vis-card">
+            <div class="vis-card-top"><div class="vis-av" style="background:#C55A00">RK</div><div class="vis-name">Rohith K. Mahendra</div></div>
+            <div class="vis-status">Last active: 18 hours ago</div>
+            <div class="vis-bar"><div class="vis-bar-fill" style="width:42%;background:var(--red)"></div></div>
+            <div class="vis-pct">Engagement: 42%</div>
+            <span class="vis-risk high">High Risk — Nudge sent</span>
+          </div>
+          <div class="vis-card" style="border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;min-height:120px;cursor:pointer" onclick="toast('Viewing all 28 students in BUS 286...')">
+            <div style="text-align:center;color:var(--text3)">
+              <div style="font-size:24px;font-weight:700">+23</div>
+              <div style="font-size:12px">more students</div>
+              <div style="font-size:11px;color:var(--blue);margin-top:4px;font-weight:700">View all</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Capability 3: Context-Aware Messaging Stats -->
+      <div class="ai-section">
+        <div class="ai-section-title">Capability 3 — Context-Linked Messaging Activity</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">
+          <div style="background:white;border-radius:var(--radius-md);box-shadow:var(--shadow);padding:14px;text-align:center">
+            <div style="font-size:28px;font-weight:700;color:var(--blue)">23</div>
+            <div style="font-size:11px;color:var(--text3)">Messages linked to assignments this week</div>
+          </div>
+          <div style="background:white;border-radius:var(--radius-md);box-shadow:var(--shadow);padding:14px;text-align:center">
+            <div style="font-size:28px;font-weight:700;color:var(--green-dark)">0</div>
+            <div style="font-size:11px;color:var(--text3)">"Which assignment?" confusions (was 8/week before ISCCS)</div>
+          </div>
+          <div style="background:white;border-radius:var(--radius-md);box-shadow:var(--shadow);padding:14px;text-align:center">
+            <div style="font-size:28px;font-weight:700;color:var(--purple)">3</div>
+            <div style="font-size:11px;color:var(--text3)">External apps displaced this week (Discord, WhatsApp, Google Cal)</div>
+          </div>
+          <div style="background:white;border-radius:var(--radius-md);box-shadow:var(--shadow);padding:14px;text-align:center">
+            <div style="font-size:28px;font-weight:700;color:var(--brand)">5/5</div>
+            <div style="font-size:11px;color:var(--text3)">Group members coordinating inside Canvas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODALS -->
+<div class="overlay" id="modal-compose">
+  <div class="modal">
+    <div class="modal-head"><h3>New Message</h3><button class="modal-close" onclick="closeModal('compose')"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">To</label><input class="form-input" type="text" value="BUS 286 — Group 6"></div>
+      <div class="form-group"><label class="form-label">Subject</label><input class="form-input" type="text" placeholder="Enter subject..."></div>
+      <div class="form-group"><label class="form-label">Message</label><textarea class="form-input" rows="5" placeholder="Type your message..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-secondary" onclick="closeModal('compose')">Cancel</button>
+      <button class="btn-primary" onclick="closeModal('compose');toast('Message sent successfully')">Send Message</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-event">
+  <div class="modal">
+    <div class="modal-head"><h3>New Calendar Event</h3><button class="modal-close" onclick="closeModal('event')"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Event Title</label><input class="form-input" type="text" placeholder="e.g. Group 6 Meeting"></div>
+      <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><label class="form-label">Date</label><input class="form-input" type="date" value="2025-05-09"></div>
+        <div><label class="form-label">Time</label><input class="form-input" type="time" value="15:00"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Course Calendar</label><select class="form-input"><option>BUS 286 — Project Management</option><option>CS 151 — OOP</option><option>MKTG 110 — Marketing</option><option>MATH 32 — Calculus II</option><option>Personal</option></select></div>
+      <div class="form-group"><label class="form-label">Invite Group Members</label><input class="form-input" type="text" value="Brandon, Kevin, Sourabh, Rohith"></div>
+      <div class="form-group"><label class="form-label">Notes</label><textarea class="form-input" rows="3" placeholder="Add event notes..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-secondary" onclick="closeModal('event')">Cancel</button>
+      <button class="btn-primary" onclick="closeModal('event');toast('Event created — invites sent to all Group 6 members via Canvas calendar')">Create and Invite Group</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-schedule">
+  <div class="modal schedule-modal">
+    <div class="modal-head"><h3>AI Auto-Schedule — Group Meeting</h3><button class="modal-close" onclick="closeModal('schedule')"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+    <div class="modal-body">
+      <div style="background:var(--purple-light);border-radius:var(--radius);padding:10px 12px;font-size:12px;color:var(--purple);font-weight:700;margin-bottom:14px">AI found a common time slot across all 5 Group 6 members</div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px">Today, May 9 · 3:00 PM to 4:30 PM</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:14px">Suggested topic: Final Run-Through before submission</div>
+      <div class="schedule-members">
+        <div class="schedule-member"><div class="s-av" style="background:#E66000">MM</div><div class="s-name">Martha Maranga</div><div class="s-status free">Available</div></div>
+        <div class="schedule-member"><div class="s-av" style="background:#00AC18">BM</div><div class="s-name">Brandon Martinez</div><div class="s-status free">Available</div></div>
+        <div class="schedule-member"><div class="s-av" style="background:#6B2D8B">KM</div><div class="s-name">Kevin Marku</div><div class="s-status free">Available</div></div>
+        <div class="schedule-member"><div class="s-av" style="background:#0770A3">SM</div><div class="s-name">Sourabh Mahajan</div><div class="s-status free">Available</div></div>
+        <div class="schedule-member"><div class="s-av" style="background:#C55A00">RK</div><div class="s-name">Rohith K. Mahendra</div><div class="s-status free">Available</div></div>
+      </div>
+      <div class="form-group"><label class="form-label">Add Zoom Link (optional)</label><input class="form-input" type="text" placeholder="https://sjsu.zoom.us/j/..."></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-secondary" onclick="closeModal('schedule')">Cancel</button>
+      <button class="btn-primary" onclick="closeModal('schedule');document.getElementById('ai-sched-card').style.display='none';toast('Meeting scheduled — calendar invites sent to all 5 members')">Confirm and Send Invites</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-announce">
+  <div class="modal">
+    <div class="modal-head"><h3>New Announcement</h3><button class="modal-close" onclick="closeModal('announce')"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Title</label><input class="form-input" type="text" placeholder="Announcement title..."></div>
+      <div class="form-group"><label class="form-label">Message</label><textarea class="form-input" rows="6" placeholder="Write your announcement..."></textarea></div>
+      <div class="form-group" style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="ack-chk" checked style="width:16px;height:16px;cursor:pointer"><label for="ack-chk" class="form-label" style="margin:0;cursor:pointer">Require student acknowledgement (read receipt tracking enabled)</label></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-secondary" onclick="closeModal('announce')">Cancel</button>
+      <button class="btn-primary" onclick="closeModal('announce');toast('Announcement posted — read receipts now tracking across all enrolled students')">Post Announcement</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg><span id="toast-msg"></span></div>
+
+<script>
+// ── NAVIGATION ─────────────────────────────────────────────
+const PANES={dash:'Dashboard',modules:'Modules',msg:'Group Chat (ISCCS)',calendar:'Calendar (ISCCS)',ann:'Announcements',ai:'AI Coordination Engine'};
+const GI_MAP={dash:'gi-dash',modules:'gi-modules',calendar:'gi-calendar',msg:'gi-msg',ann:'gi-ann',ai:'gi-ai'};
+const CI_MAP={dash:'ci-dash',modules:'ci-modules',calendar:'ci-cal',msg:'ci-msg',ann:'ci-ann',ai:'ci-ai'};
+
+function go(id){
+  // hide all
+  document.querySelectorAll('.pane,.pane-flex').forEach(p=>{p.style.display='none';p.classList.remove('active')});
+  const el=document.getElementById('pane-'+id);
+  if(!el)return;
+  const isRow=(id==='msg');
+  el.style.display=isRow?'flex':'block';
+  el.classList.add('active');
+  if(isRow)el.style.height='calc(100vh - 52px)';
+  document.getElementById('tb-curr').textContent=PANES[id]||id;
+  // gnav
+  document.querySelectorAll('.gi').forEach(g=>g.classList.remove('active'));
+  const gi=document.getElementById(GI_MAP[id]);if(gi)gi.classList.add('active');
+  // cnav
+  document.querySelectorAll('.ci').forEach(c=>c.classList.remove('active'));
+  const ci=document.getElementById(CI_MAP[id]);if(ci)ci.classList.add('active');
+}
+
+// ── TABS ────────────────────────────────────────────────────
+function switchTab(el){el.parentElement.querySelectorAll('.mtab').forEach(t=>t.classList.remove('active'));el.classList.add('active')}
+function switchCalView(el){el.parentElement.querySelectorAll('.cal-view-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');toast(el.textContent+' view')}
+function selThread(el,id){
+  document.querySelectorAll('.thread').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');el.classList.remove('unread');
+  const d=el.querySelector('.t-dot');if(d)d.remove();
+  if(id!=='g6')toast('Opening conversation...');
+}
+
+// ── CHAT ────────────────────────────────────────────────────
+const REPLIES=[
+  {av:'KM',bg:'#6B2D8B',name:'Kevin Marku',text:'Got it! Updating the architecture doc now.'},
+  {av:'BM',bg:'#00AC18',name:'Brandon Martinez',text:'On it. Will update the tracker in the group files.'},
+  {av:'RK',bg:'#C55A00',name:'Rohith K.',text:'Done ✓ Just uploaded the final QA checklist.'},
+  {av:'SM',bg:'#0770A3',name:'Sourabh M.',text:'Figma link updated! Slides are ready for review.'},
+];
+let rc=0;
+function chatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}}
+function autoH(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,90)+'px'}
+function sendMsg(){
+  const f=document.getElementById('chat-field');
+  const txt=f.value.trim();if(!txt)return;
+  const c=document.getElementById('chat-msgs');
+  const typing=document.getElementById('typing');
+  const me=document.createElement('div');
+  me.className='msg mine';
+  me.innerHTML=`<div class="m-av" style="background:#E66000">MM</div><div><div class="bubble mine">${esc(txt)}</div><div class="m-time">${now()} · You</div></div>`;
+  c.insertBefore(me,typing);f.value='';f.style.height='auto';c.scrollTop=9999;
+  typing.classList.add('show');c.scrollTop=9999;
+  const r=REPLIES[rc%REPLIES.length];rc++;
+  setTimeout(()=>{
+    typing.classList.remove('show');
+    const rm=document.createElement('div');
+    rm.className='msg';
+    rm.innerHTML=`<div class="m-av" style="background:${r.bg}">${r.av}</div><div><div class="bubble theirs">${r.text}</div><div class="m-time">${r.name} · ${now()}</div></div>`;
+    c.insertBefore(rm,typing);c.scrollTop=9999;
+  },1600+Math.random()*700);
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function now(){const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+' '+(d.getHours()>=12?'PM':'AM')}
+
+// ── AI SCHEDULE ─────────────────────────────────────────────
+function scheduleAccept(){openModal('schedule')}
+
+// ── ANNOUNCEMENTS ───────────────────────────────────────────
+function ackAnn(id,btn){
+  const b=document.getElementById('badge-ann'+id);
+  if(b){b.className='read-badge read';b.innerHTML='<svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Acknowledged'}
+  btn.textContent='✓ Done';btn.disabled=true;
+  toast('Acknowledged — Dr. Sharon Qi notified with timestamp');
+}
+
+// ── CALENDAR ────────────────────────────────────────────────
+const CAL_EVENTS={
+  9:[{t:'Group Run-Through',type:'meeting'},{t:'AI: Team meeting',type:'ai'}],
+  13:[{t:'BUS 286 Final Due',type:'deadline'}],
+  14:[{t:'ISCCS Presentation',type:'deadline'}],
+  16:[{t:'CS 151 Lab 4',type:'deadline'}],
+  1:[{t:'CS 151 Quiz',type:'class'}],
+  6:[{t:'Office Hours',type:'meeting'}],
+  21:[{t:'MKTG 110 Midterm',type:'class'}],
+  23:[{t:'MATH 32 HW 7',type:'deadline'}],
+  27:[{t:'Final Grades',type:'class'}],
+};
+function buildCal(){
+  const grid=document.getElementById('cal-grid');
+  const mini=document.getElementById('cal-mini');
+  if(!grid||!mini)return;
+  const days=['S','M','T','W','T','F','S'];
+  const startDay=4,total=31,today=9;
+  mini.innerHTML=days.map(d=>`<div class="cal-mini-dh">${d}</div>`).join('');
+  grid.innerHTML='';
+  for(let i=0;i<startDay;i++){const c=mk('cal-cell other');c.innerHTML=`<div class="day-num">${27+i}</div>`;grid.appendChild(c)}
+  for(let d=1;d<=total;d++){
+    const c=mk('cal-cell'+(d===today?' today':''));
+    let ev='';
+    if(CAL_EVENTS[d])ev=CAL_EVENTS[d].map(e=>`<div class="cal-ev ${e.type}" onclick="event.stopPropagation();toast('${e.t}')">${e.t}</div>`).join('');
+    c.innerHTML=`<div class="day-num">${d}</div>${ev}`;
+    c.onclick=()=>toast('May '+d+' — click + Event to add');
+    grid.appendChild(c);
+  }
+  const rem=42-startDay-total;
+  for(let i=1;i<=rem;i++){const c=mk('cal-cell other');c.innerHTML=`<div class="day-num">${i}</div>`;grid.appendChild(c)}
+  // mini
+  for(let i=0;i<startDay;i++)mini.innerHTML+=`<div class="cal-mini-d other">${27+i}</div>`;
+  for(let d=1;d<=total;d++){
+    const cls=(d===today?'today':'')+(CAL_EVENTS[d]?' has':'');
+    mini.innerHTML+=`<div class="cal-mini-d ${cls}" onclick="toast('May ${d}')">${d}</div>`;
+  }
+}
+function mk(cls){const d=document.createElement('div');d.className=cls;return d}
+
+// ── MODALS ───────────────────────────────────────────────────
+function openModal(id){document.getElementById('modal-'+id).classList.add('open')}
+function closeModal(id){document.getElementById('modal-'+id).classList.remove('open')}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')}));
+
+// ── TOAST ────────────────────────────────────────────────────
+let tt;
+function toast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');clearTimeout(tt);
+  tt=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// ── TYPING SIMULATION ────────────────────────────────────────
+setInterval(()=>{
+  const mp=document.getElementById('pane-msg');
+  if(mp&&mp.classList.contains('active')){
+    const ty=document.getElementById('typing');
+    if(ty&&!ty.classList.contains('show')&&Math.random()<0.12){
+      ty.classList.add('show');
+      document.getElementById('chat-msgs').scrollTop=9999;
+      setTimeout(()=>ty.classList.remove('show'),2400);
+    }
+  }
+},9000);
+
+// ── INIT ─────────────────────────────────────────────────────
+buildCal();
+go('modules');
+</script>
+</body>
+</html>
